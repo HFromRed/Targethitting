@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+install/
+log/
+
+# 编译产物 / 大文件（本仓库只收核心源码）
+*.so
+*.o
+*.a
+*.png
+!docs/**/*.png
+
+# 系统与编辑器
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# 本仓库内的 git 元数据不应嵌套
+.git/
