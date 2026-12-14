@@ -137,7 +137,8 @@ class RuneReferee(Node):
         if last is not None and now >= last and now - last < period:
             return
         self._last_log_time[key] = now
-        getattr(self.get_logger(), level)(message)
+        # rclpy 的 RcutilsLogger 没有 warn（只有 warning），历史调用点传的是 "warn"
+        getattr(self.get_logger(), {"warn": "warning"}.get(level, level))(message)
 
     # ------------------------------------------------------------------ 输出同步
     def _sync_outputs(self, force: bool = False) -> None:

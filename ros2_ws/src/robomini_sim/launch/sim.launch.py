@@ -158,6 +158,9 @@ def _launch_setup(context, *args, **kwargs):  # noqa: ARG001 - launch 回调签�
     aim_source = LaunchConfiguration("aim_source").perform(context).strip()
     enable_vision = _as_bool(context, "aim_vision")
     visualize = _as_bool(context, "aim_visualize")
+    # v2：录屏友好——延时开始 / 等待开始命令
+    aim_start_delay = float(LaunchConfiguration("aim_start_delay").perform(context).strip() or "0.0")
+    aim_wait_start = _as_bool(context, "aim_wait_start")
 
     if side not in VALID_SIDES:
         raise RuntimeError(f"side 必须是 {VALID_SIDES}，收到 {side!r}")
@@ -291,7 +294,8 @@ def _launch_setup(context, *args, **kwargs):  # noqa: ARG001 - launch 回调签�
 
     if auto_aim_enable:
         actions += [
-            LogInfo(msg=f"[robomini_sim] auto_aim 已启用 (aim_source={aim_source}, vision={enable_vision})"),
+            LogInfo(msg=f"[robomini_sim] auto_aim 已启用 (aim_source={aim_source}, vision={enable_vision}, "
+                        f"start_delay={aim_start_delay:.1f}s, wait_for_start={aim_wait_start})"),
             Node(
                 package="robomini_sim",
                 executable="auto_aim",
@@ -304,9 +308,16 @@ def _launch_setup(context, *args, **kwargs):  # noqa: ARG001 - launch 回调签�
                     "fire_speed": fire_speed,
                     "enable_vision": enable_vision,
                     "visualize": visualize,
+                    "start_delay": aim_start_delay,
+                    "wait_for_start": aim_wait_start,
                 }],
             ),
         ]
+        if aim_wait_start:
+            actions.append(LogInfo(
+                msg="[robomini_sim] 录屏模式：auto_aim 等待开始命令。准备好后执行：\n"
+                    "    ros2 service call /auto_aim/start std_srvs/srv/Trigger \"{}\""
+            ))
     return actions
 
 
@@ -337,5 +348,9 @@ def generate_launch_description():
                               description="auto_aim 瞄准来源：geometric（几何角+弹道解算，稳）/ vision（像素反投影）"),
         DeclareLaunchArgument("aim_vision", default_value="true", description="auto_aim 是否做视觉识别/可视化"),
         DeclareLaunchArgument("aim_visualize", default_value="false", description="auto_aim 是否保存带识别框的调试图到 /tmp"),
+        DeclareLaunchArgument("aim_start_delay", default_value="0.0",
+                              description="auto_aim 启动后延迟多少真实秒才开始打靶（录屏用，留出 GUI 弹窗/摆机位时间）"),
+        DeclareLaunchArgument("aim_wait_start", default_value="false",
+                              description="auto_aim 是否等待 /auto_aim/start 服务调用后才开始打靶（录屏用，手动控制开始时刻）"),
     ]
     return LaunchDescription(declared_arguments + [OpaqueFunction(function=_launch_setup)])
