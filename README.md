@@ -19,6 +19,8 @@ bash scripts/demo_auto_aim.sh --gui      # 打开 Gazebo 界面观察乒乓球�
 bash scripts/demo_auto_aim.sh --no-vision  # 实时效率
 ```
 
+# 详细说明在说明文档中喵呜
+
 
 
 
